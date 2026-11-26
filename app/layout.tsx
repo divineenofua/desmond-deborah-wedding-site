@@ -1,9 +1,25 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
-  title: "Desmond & Deborah",
-  description: "Together in love — 27 December 2026",
+  title: "Deborah & Desmond",
+  description: "Together in love — Deborah & Desmond, 27 December 2026",
+  openGraph: {
+    title: "Deborah & Desmond",
+    description: "Together in love — Deborah & Desmond, 27 December 2026",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Deborah & Desmond",
+    description: "Together in love — Deborah & Desmond, 27 December 2026",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

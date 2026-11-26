@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import NextImage from "next/image";
 import {
   Camera, CalendarDays, ChevronLeft, ChevronRight, Copy, Gift, Heart, LoaderCircle, MapPin,
   Menu, MoveDown, MoveUp, Pause, PenLine, Phone, Play, RotateCcw, Upload, X, ZoomIn, ZoomOut, Video, Volume2, VolumeX
@@ -81,17 +82,24 @@ function Navigation() {
 }
 
 function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [open]);
+
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {open && (
         <motion.div className="welcome-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div className="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-title"
-            initial={{ opacity: 0, y: 24, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }}>
+            initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .98 }}>
             <span className="eyebrow">A Note From the Couple</span>
             <h2 id="welcome-title">Dear Family & Friends</h2>
             <div className="modal-ornament"><span /><Heart size={13} fill="currentColor" /><span /></div>
             <p>We are delighted to have you share in this beautiful chapter of our lives. Your love, prayers and presence mean so much to us. We cannot wait to celebrate this special day with you.</p>
-            <p className="signature">With love,<br /><b>Desmond &amp; Deborah</b></p>
+            <p className="signature">With love,<br /><b>Deborah &amp; Desmond</b></p>
             <button className="gold-button" onClick={onClose}>OPEN OUR WEBSITE</button>
           </motion.div>
         </motion.div>
@@ -117,7 +125,7 @@ function MusicPlayer({ started }: { started: boolean }) {
   };
   return (
     <>
-      {wedding.musicSource && <audio ref={audioRef} loop src={wedding.musicSource} preload="none" />}
+      {started && wedding.musicSource && <audio ref={audioRef} loop src={wedding.musicSource} preload="none" />}
       <button className={`music-button ${playing ? "playing" : ""}`} onClick={toggle}
         aria-label={!wedding.musicSource ? "Music not configured" : playing ? "Mute music" : "Play music"}
         title={!wedding.musicSource ? "Add an audio source in the wedding configuration" : playing ? "Mute music" : "Play music"}
@@ -130,11 +138,12 @@ function MusicPlayer({ started }: { started: boolean }) {
 
 function Hero() {
   return (
-    <header id="home" className="hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(28,12,18,.72), rgba(53,19,33,.32)), url("${wedding.heroImage}")` }}>
+    <header id="home" className="hero">
+      <NextImage className="hero-background" src={wedding.heroImage} alt="" fill priority quality={85} sizes="100vw" />
       <div className="particles" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
       <motion.div className="hero-content" initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, delay: .15 }}>
         <span className="hero-kicker">TOGETHER IN LOVE</span>
-        <h1>Desmond <em>&amp;</em> Deborah</h1>
+        <h1>Deborah <em>&amp;</em> Desmond</h1>
         <p className="hero-date">27 December 2026</p>
         <Countdown />
         <div className="hero-actions">
@@ -159,13 +168,13 @@ function CoupleCards() {
     <div className="couple-grid">
       <Reveal>
         <article className="couple-card groom-card">
-          <img src={wedding.groomImage} alt="Desmond" />
+          <NextImage src={wedding.groomImage} alt="Desmond" width={1200} height={1500} quality={85} sizes="(max-width: 900px) 92vw, 42vw" />
           <div className="card-glass"><span>The Groom</span><h3>Desmond</h3><p>A warm heart, a steady hand and a life full of purpose.</p><p>My favourite place has always been wherever Deborah is.</p></div>
         </article>
       </Reveal>
       <Reveal>
         <article className="couple-card bride-card">
-          <img src={wedding.brideImage} alt="Deborah" />
+          <NextImage src={wedding.brideImage} alt="Deborah" width={1200} height={1500} quality={85} sizes="(max-width: 900px) 92vw, 42vw" />
           <div className="card-glass"><span>The Bride</span><h3>Deborah</h3><p>Graceful, joyful and wonderfully full of light.</p><p>With Desmond, every ordinary moment becomes a treasured memory.</p></div>
         </article>
       </Reveal>
@@ -181,7 +190,7 @@ function StoryRow({ item, index }: { item: typeof wedding.story[number]; index: 
 
   return (
     <Reveal className={`story-row ${isConclusion ? "story-row-2" : `story-row-${index % 2}`}`}>
-      <figure><img src={item.image} alt={item.title} /><figcaption>{item.chapter}</figcaption></figure>
+      <figure><NextImage src={item.image} alt={item.title} width={1200} height={1500} quality={85} sizes="(max-width: 900px) 90vw, 48vw" /><figcaption>{item.chapter}</figcaption></figure>
       <article>
         <div className="story-meta">
           <span className="chapter">Chapter {item.chapter}</span>
@@ -232,6 +241,7 @@ function LoveStory() {
 }
 
 type GalleryPhoto = typeof wedding.gallery[number];
+const GALLERY_PRELOAD_RADIUS = 3;
 
 function GallerySlide({
   photo,
@@ -240,6 +250,7 @@ function GallerySlide({
   spacing,
   reducedMotion,
   accessible,
+  shouldLoad,
   onOpen,
 }: {
   photo: GalleryPhoto;
@@ -248,6 +259,7 @@ function GallerySlide({
   spacing: number;
   reducedMotion: boolean;
   accessible: boolean;
+  shouldLoad: boolean;
   onOpen: (index: number) => void;
 }) {
   const offset = useTransform(cursor, value => {
@@ -274,7 +286,7 @@ function GallerySlide({
       aria-hidden={!accessible}
       tabIndex={accessible ? 0 : -1}
     >
-      <img src={photo.src} alt={photo.caption} loading={index < 3 ? "eager" : "lazy"} draggable={false} />
+      {shouldLoad && <NextImage src={photo.src} alt={photo.caption} fill quality={82} sizes="(max-width: 900px) 92vw, 1180px" draggable={false} />}
       <span>{photo.caption}</span>
     </motion.button>
   );
@@ -292,19 +304,36 @@ function PhotoGallery() {
   const [dragging, setDragging] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [slideSpacing, setSlideSpacing] = useState(315);
+  const [loadedSlides, setLoadedSlides] = useState<Set<number>>(() => new Set(
+    Array.from({ length: GALLERY_PRELOAD_RADIUS * 2 + 1 }, (_, index) =>
+      (index - GALLERY_PRELOAD_RADIUS + wedding.gallery.length) % wedding.gallery.length,
+    ),
+  ));
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startCursor: number; lastX: number; lastTime: number; velocity: number } | null>(null);
   const draggedRef = useRef(false);
+  const prefetchCenterRef = useRef(0);
   const wheelDistanceRef = useRef(0);
   const wheelTimerRef = useRef<number | null>(null);
   const length = wedding.gallery.length;
 
   const normalizeIndex = (value: number) => ((value % length) + length) % length;
+  const loadNeighborhood = useCallback((target: number) => {
+    const center = Math.round(target);
+    if (prefetchCenterRef.current === center) return;
+    prefetchCenterRef.current = center;
+    setLoadedSlides(new Set(
+      Array.from({ length: GALLERY_PRELOAD_RADIUS * 2 + 1 }, (_, index) =>
+        ((center + index - GALLERY_PRELOAD_RADIUS) % length + length) % length,
+      ),
+    ));
+  }, [length]);
   const goBy = useCallback((direction: number) => {
     const target = cursorTarget.get() + direction;
+    loadNeighborhood(target);
     cursorTarget.set(target);
     setIndex(normalizeIndex(Math.round(target)));
-  }, [cursorTarget, length]);
+  }, [cursorTarget, length, loadNeighborhood]);
 
   useEffect(() => {
     if (paused || hovering || dragging || lightboxIndex !== null || reduceMotion) return;
@@ -362,6 +391,7 @@ function PhotoGallery() {
       velocity: 0,
     };
     draggedRef.current = false;
+    prefetchCenterRef.current = Math.round(cursorTarget.get());
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);
   };
@@ -376,7 +406,9 @@ function PhotoGallery() {
     drag.lastTime = now;
     const distance = event.clientX - drag.startX;
     if (Math.abs(distance) > 5) draggedRef.current = true;
-    cursorTarget.set(drag.startCursor - distance / slideSpacing);
+    const target = drag.startCursor - distance / slideSpacing;
+    if (Math.round(target) !== prefetchCenterRef.current) loadNeighborhood(target);
+    cursorTarget.set(target);
   };
 
   const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -385,6 +417,7 @@ function PhotoGallery() {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     const momentum = Math.max(-1.25, Math.min(1.25, -drag.velocity * 220 / slideSpacing));
     const target = Math.round(cursorTarget.get() + momentum);
+    loadNeighborhood(target);
     cursorTarget.set(target);
     setIndex(normalizeIndex(target));
     dragRef.current = null;
@@ -435,6 +468,7 @@ function PhotoGallery() {
             spacing={slideSpacing}
             reducedMotion={reduceMotion}
             accessible={Math.abs(((photoIndex - index + length / 2) % length + length) % length - length / 2) <= 2}
+            shouldLoad={loadedSlides.has(photoIndex)}
             onOpen={openLightbox}
           />
         ))}
@@ -449,7 +483,7 @@ function PhotoGallery() {
           <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label="Wedding photo viewer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setLightboxIndex(null)}>
             <button aria-label="Close photo" onClick={() => setLightboxIndex(null)}><X /></button>
             <button className="lightbox-arrow left" aria-label="Previous photo" onClick={event => { event.stopPropagation(); setLightboxIndex(normalizeIndex(activeLightboxIndex - 1)); }}><ChevronLeft /></button>
-            <img src={photo.src} alt={photo.caption} onClick={event => event.stopPropagation()} />
+            <NextImage src={photo.src} alt={photo.caption} width={2000} height={2500} quality={90} sizes="(max-width: 1200px) 90vw, 1100px" onClick={event => event.stopPropagation()} />
             <button className="lightbox-arrow right" aria-label="Next photo" onClick={event => { event.stopPropagation(); setLightboxIndex(normalizeIndex(activeLightboxIndex + 1)); }}><ChevronRight /></button>
             <span className="lightbox-count">{String(activeLightboxIndex + 1).padStart(2, "0")} / {String(length).padStart(2, "0")}</span>
           </motion.div>
@@ -643,7 +677,7 @@ function WellWishModal({
                   <input value={name} onChange={event => setName(event.target.value)} maxLength={80} required placeholder="How should we sign your wish?" />
                 </label>
                 <label>Your wish
-                  <textarea value={message} onChange={event => setMessage(event.target.value)} maxLength={1200} required rows={4} placeholder="Write a heartfelt message for Desmond and Deborah..." />
+                  <textarea value={message} onChange={event => setMessage(event.target.value)} maxLength={1200} required rows={4} placeholder="Write a heartfelt message for Deborah and Desmond..." />
                 </label>
                 <div className="wish-image-field">
                   <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={event => selectImage(event.target.files?.[0])} aria-label="Choose a selfie" />
@@ -943,7 +977,7 @@ function Footer() {
   return (
     <footer>
       <span>Made with love</span><div className="footer-flourish"><i /><Heart fill="currentColor" /><i /></div>
-      <strong>Desmond &amp; Deborah</strong><p>27.12.2026</p>
+      <strong>Deborah &amp; Desmond</strong><p>27.12.2026</p>
     </footer>
   );
 }
@@ -955,19 +989,23 @@ export default function Home() {
   return (
     <main>
       <WelcomeModal open={welcome} onClose={closeWelcome} />
-      <Navigation />
-      <Hero />
-      <LoveStory />
-      <PhotoGallery />
-      <WellWishes />
-      <BigDay />
-      <Gifting />
-      <DressCode />
-      <FAQ />
-      <NameMarquee />
-      <EnquiriesSection />
-      <Footer />
-      <MusicPlayer started={started} />
+      {!welcome && (
+        <motion.div className="website-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .65 }}>
+          <Navigation />
+          <Hero />
+          <LoveStory />
+          <PhotoGallery />
+          <WellWishes />
+          <BigDay />
+          <Gifting />
+          <DressCode />
+          <FAQ />
+          <NameMarquee />
+          <EnquiriesSection />
+          <Footer />
+          <MusicPlayer started={started} />
+        </motion.div>
+      )}
     </main>
   );
 }

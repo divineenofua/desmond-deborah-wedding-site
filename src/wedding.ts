@@ -10,7 +10,7 @@ export const wedding = {
   },
   zoomUrl: "",
   musicSource: "/assets/music/IFE.mp3",
-  bank: { bankName: "Bank Name", accountName: "Desmond & Deborah", accountNumber: "0000000000" },
+  bank: { bankName: "Bank Name", accountName: "Deborah & Desmond", accountNumber: "0000000000" },
   contacts: [
     { name: "Divine", phone: "08166925491" },
     { name: "Morisson", phone: "08103754661" },
