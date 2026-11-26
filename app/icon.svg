@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#351321"/>
+  <rect x="22" y="22" width="468" height="468" rx="96" fill="none" stroke="#c5a46d" stroke-width="4"/>
+  <path d="M142 112H207M305 112H370" fill="none" stroke="#c5a46d" stroke-width="3" stroke-linecap="round"/>
+  <path d="m256 75 10 10-10 10-10-10z" fill="#d8be91"/>
+  <text x="256" y="339" text-anchor="middle" fill="#d8be91" font-family="Cormorant Garamond, Georgia, Times New Roman, serif" font-size="190" font-weight="500" letter-spacing="-13">D<tspan font-size="105" font-style="italic" letter-spacing="-5">&amp;</tspan>D</text>
+  <path d="M172 395H340" fill="none" stroke="#c5a46d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="150" cy="395" r="4" fill="#d8be91"/>
+  <circle cx="362" cy="395" r="4" fill="#d8be91"/>
+</svg>
