@@ -228,7 +228,7 @@ function LoveStory() {
       <Reveal className="section-heading">
         <span className="eyebrow">Our Story</span>
         <h2>Of Divine Design</h2>
-        <blockquote>“Someday in your life, you'll meet someone who would cause your whole world to pause. Please don't hurry to press play.”</blockquote>
+        <blockquote>“Somewhere between two separate journeys, we found a beautiful reason to walk together.”</blockquote>
       </Reveal>
       <CoupleCards />
       <div className="story-timeline">
@@ -680,7 +680,7 @@ function WellWishModal({
                   <textarea value={message} onChange={event => setMessage(event.target.value)} maxLength={1200} required rows={4} placeholder="Write a heartfelt message for Deborah and Desmond..." />
                 </label>
                 <div className="wish-image-field">
-                  <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" capture="user" onChange={event => selectImage(event.target.files?.[0])} aria-label="Choose a selfie" />
+                  <input ref={imageInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={event => selectImage(event.target.files?.[0])} aria-label="Choose a selfie" />
                   <span className="wish-photo-preview-label">PHOTO PREVIEW</span>
                   <div className={`wish-photo-frame wish-photo-preview-frame${previewUrl ? "" : " is-empty"}`}>
                     {previewUrl ? (
@@ -792,8 +792,8 @@ function WellWishes() {
     <section id="well-wishes" className="well-wishes-section">
       <Reveal className="well-wishes-heading">
         <span className="eyebrow">Well Wishes</span>
-        <h2>Faces &amp; Words We Love</h2>
-        <p>Leave the couple a wish — and a selfie, so your face hangs on their wall forever.</p>
+        <h2>Wishes Worth Hanging </h2>
+        <p>Leave the couple a wish  and a selfie, Be a part of their Forever Journey.</p>
         <button className="wish-post-button" onClick={() => setModalOpen(true)}><PenLine size={17} /> POST A WISH</button>
       </Reveal>
       {showFloatingButton && createPortal(
