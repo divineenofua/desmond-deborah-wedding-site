@@ -10,7 +10,7 @@ export const wedding = {
   },
   zoomUrl: "",
   musicSource: "/assets/music/IFE.mp3",
-  bank: { bankName: "Bank Name", accountName: "Deborah & Desmond", accountNumber: "0000000000" },
+  bank: { bankName: "Zenith Bank", accountName: "DEBORAH ENOFUA", accountNumber: "4206391078" },
   contacts: [
     { name: "Divine", phone: "08166925491" },
     { name: "Morisson", phone: "08103754661" },
@@ -93,7 +93,7 @@ export const wedding = {
   faqs: [
     { question: "What time should guests arrive?", answer: "Please arrive at least 30 minutes before the ceremony begins." },
     { question: "Is attendance strictly by invitation?", answer: "Yes, attendance is strictly by invitation." },
-    { question: "Is there a dress code?", answer: "Yes — our colour palette is white, red and green." },
+    { question: "Is there a dress code?", answer: "Yes — our colour palette is white, Burgundy and Fayrouz Green." },
     { question: "Where is the wedding venue?", answer: "The wedding will take place at Chevron Clinic Hall." },
     { question: "Will there be an online option?", answer: "An online Zoom link will be shared here when available." },
     { question: "Who can I contact for enquiries?", answer: "Please use the contact details in the enquiries section." },

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import NextImage from "next/image";
 import {
   Camera, CalendarDays, ChevronLeft, ChevronRight, Copy, Gift, Heart, LoaderCircle, MapPin,
-  Menu, MoveDown, MoveUp, Pause, PenLine, Phone, Play, RotateCcw, Upload, X, ZoomIn, ZoomOut, Video, Volume2, VolumeX
+  Menu, MoveDown, MoveUp, Pause, PenLine, Phone, Play, RotateCcw, Upload, X, ZoomIn, ZoomOut, Video, VolumeX
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -114,23 +114,42 @@ function MusicPlayer({ started }: { started: boolean }) {
   useEffect(() => {
     if (started && wedding.musicSource && audioRef.current) {
       audioRef.current.volume = 0.25;
-      audioRef.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      audioRef.current.play().catch(() => setPlaying(false));
     }
   }, [started]);
   const toggle = () => {
     const audio = audioRef.current;
     if (!audio || !wedding.musicSource) return;
     if (playing) { audio.pause(); setPlaying(false); }
-    else { audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false)); }
+    else { audio.play().catch(() => setPlaying(false)); }
   };
   return (
     <>
-      {started && wedding.musicSource && <audio ref={audioRef} loop src={wedding.musicSource} preload="none" />}
+      {started && wedding.musicSource && (
+        <audio
+          ref={audioRef}
+          loop
+          src={wedding.musicSource}
+          preload="none"
+          onPlaying={event => setPlaying(!event.currentTarget.muted && event.currentTarget.volume > 0)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onWaiting={() => setPlaying(false)}
+          onVolumeChange={event => {
+            const audio = event.currentTarget;
+            setPlaying(!audio.paused && !audio.ended && !audio.muted && audio.volume > 0);
+          }}
+        />
+      )}
       <button className={`music-button ${playing ? "playing" : ""}`} onClick={toggle}
         aria-label={!wedding.musicSource ? "Music not configured" : playing ? "Mute music" : "Play music"}
         title={!wedding.musicSource ? "Add an audio source in the wedding configuration" : playing ? "Mute music" : "Play music"}
         disabled={!wedding.musicSource}>
-        {playing ? <Volume2 /> : <VolumeX />}<span className="music-rings" />
+        {playing ? (
+          <span className="music-equalizer" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, index) => <span className="music-equalizer-bar" key={index} />)}
+          </span>
+        ) : <VolumeX aria-hidden="true" />}
       </button>
     </>
   );
